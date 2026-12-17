@@ -1,0 +1,19 @@
+{
+  "name": "rose-for-srijita",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Rose of a Thousand Words — Interactive 3D WebGL rose made of 'I love you' in 117 languages, personalized for Srijita.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "gsap": "^3.12.7",
+    "three": "^0.174.0"
+  },
+  "devDependencies": {
+    "vite": "^6.2.0"
+  }
+}

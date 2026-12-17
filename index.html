@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Rose of a Thousand Words — For Srijita</title>
+    <meta
+      name="description"
+      content="An interactive 3D rose crafted from 'I love you' in 117 languages, personalized for Srijita."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Inter:wght@400;500;600&family=Noto+Sans:wght@400;600&family=Noto+Sans+Arabic:wght@500;600&family=Noto+Sans+Armenian:wght@500&family=Noto+Sans+Bengali:wght@500;600&family=Noto+Sans+Devanagari:wght@500;600&family=Noto+Sans+Ethiopic:wght@500&family=Noto+Sans+Georgian:wght@500&family=Noto+Sans+Gujarati:wght@500&family=Noto+Sans+Gurmukhi:wght@500&family=Noto+Sans+Hebrew:wght@500&family=Noto+Sans+JP:wght@500&family=Noto+Sans+KR:wght@500&family=Noto+Sans+Kannada:wght@500&family=Noto+Sans+Khmer:wght@500&family=Noto+Sans+Lao:wght@500&family=Noto+Sans+Malayalam:wght@500&family=Noto+Sans+Myanmar:wght@500&family=Noto+Sans+Oriya:wght@500&family=Noto+Sans+SC:wght@500&family=Noto+Sans+Sinhala:wght@500&family=Noto+Sans+TC:wght@500&family=Noto+Sans+Tamil:wght@500&family=Noto+Sans+Telugu:wght@500&family=Noto+Sans+Thai:wght@500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app" class="is-intro-active">
+      <div id="canvas-container" aria-label="Interactive 3D Rose made of I love you in 117 languages"></div>
+
+      <!-- Two-Step Romantic Intro Gate (Lazy-loads 3D scene after completion) -->
+      <div
+        id="intro-screen"
+        class="intro-screen"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="intro-q1-heading"
+      >
+        <div class="intro-ambient-orb" aria-hidden="true"></div>
+
+        <div class="intro-card">
+          <!-- Step 1: Initial Question -->
+          <section id="intro-step-1" class="intro-step is-active" aria-labelledby="intro-q1-heading">
+            <p class="intro-eyebrow">For Srijita</p>
+            <h1 id="intro-q1-heading" class="intro-question">Do you love me?</h1>
+
+            <div id="intro-step1-actions" class="intro-actions">
+              <button id="intro-yes-btn" class="intro-btn intro-btn-primary" type="button">
+                Yes
+              </button>
+              <button id="intro-no-btn" class="intro-btn intro-btn-ghost" type="button">
+                No
+              </button>
+            </div>
+
+            <p id="intro-no-note" class="intro-no-note" role="status" aria-live="polite"></p>
+            <p class="intro-whisper">Don't worry, no one will know.</p>
+          </section>
+
+          <!-- Step 2: Follow-up Question (Shown only when Yes is selected) -->
+          <section
+            id="intro-step-2"
+            class="intro-step"
+            aria-labelledby="intro-q2-heading"
+            aria-hidden="true"
+            hidden
+          >
+            <p class="intro-eyebrow">Just between us</p>
+            <h2 id="intro-q2-heading" class="intro-question">How much do you love me?</h2>
+
+            <div class="intro-options" role="group" aria-label="How much do you love me options">
+              <button class="intro-btn intro-btn-option" type="button" data-how-much="a_lot">
+                A lot
+              </button>
+              <button class="intro-btn intro-btn-option" type="button" data-how-much="a_little">
+                A little
+              </button>
+              <button class="intro-btn intro-btn-option" type="button" data-how-much="no_love">
+                No love for you
+              </button>
+            </div>
+
+            <p class="intro-whisper">No one is going to know.</p>
+          </section>
+        </div>
+      </div>
+
+      <!-- Stage 1 Center Dedication Reveal -->
+      <div id="intro-reveal" class="intro-reveal" aria-hidden="true">
+        <p class="intro-kicker">A Rose of a Thousand Words</p>
+        <h1 class="intro-title">For Srijita</h1>
+        <p class="intro-bengali">আমি তোমাকে ভালোবাসি</p>
+      </div>
+
+      <!-- Minimal Floating Overlay -->
+      <header class="top-bar">
+        <div class="dedication-badge">
+          <span class="dedication-dot" aria-hidden="true"></span>
+          <div class="dedication-text">
+            <span class="dedication-title">For Srijita</span>
+            <span class="dedication-subtitle">Rose of a Thousand Words</span>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <button id="replay-btn" class="glass-btn" type="button" title="Replay 5-stage bloom animation">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+            <span>Replay Bloom</span>
+          </button>
+
+          <button
+            id="picker-toggle-btn"
+            class="glass-btn glass-btn-accent"
+            type="button"
+            aria-expanded="false"
+            aria-controls="language-picker-panel"
+          >
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M2 12h20" />
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+            </svg>
+            <span>Languages</span>
+            <span id="toggle-count-pill" class="count-pill">117</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Close-Up Petal Inspection Overlay -->
+      <section
+        id="focus-overlay"
+        class="focus-overlay"
+        aria-label="Focused petal language details"
+        aria-hidden="true"
+      >
+        <div class="focus-card">
+          <div class="focus-meta">
+            <span id="focus-lang-name" class="focus-lang-name">Bengali</span>
+            <span id="focus-native-name" class="focus-native-name">বাংলা</span>
+          </div>
+          <p id="focus-phrase" class="focus-phrase">আমি তোমাকে ভালোবাসি</p>
+          <p id="focus-translation" class="focus-translation">"I love you" · For Srijita</p>
+          <div class="focus-actions">
+            <button id="focus-back-btn" class="focus-back-btn" type="button" aria-label="Return to full rose view">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 12H5" />
+                <path d="M12 19l-7-7 7-7" />
+              </svg>
+              <span>Back to Rose</span>
+            </button>
+            <span class="focus-escape-hint">Esc or tap space</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Transient Status Notice -->
+      <div id="status-toast" class="status-toast" role="status" aria-live="polite"></div>
+
+      <!-- Bottom Phrase Ticker + Subtle Dedication -->
+      <footer class="bottom-overlay">
+        <button id="phrase-pill" class="phrase-pill" type="button" title="Tap to cycle highlighted language or hover/click petals">
+          <span id="phrase-swap-inner" class="phrase-swap-inner">
+            <span id="phrase-lang-name" class="phrase-lang">BENGALI</span>
+            <span class="phrase-sep" aria-hidden="true">—</span>
+            <span id="phrase-native" class="phrase-native">আমি তোমাকে ভালোবাসি</span>
+            <span class="phrase-sep" aria-hidden="true">—</span>
+            <span id="phrase-dedication" class="phrase-dedication">I love you, Srijita</span>
+          </span>
+        </button>
+
+        <p class="srijita-signature">
+          <span>I love you, Srijita</span>
+          <span class="signature-hint">Drag to orbit · Scroll or pinch to zoom · Tap petals to inspect</span>
+        </p>
+      </footer>
+
+      <!-- Collapsible Glassmorphism Language Picker -->
+      <aside
+        id="language-picker-panel"
+        class="language-picker is-collapsed"
+        aria-label="Language filter panel"
+      >
+        <div class="picker-header">
+          <div>
+            <h2 class="picker-title">117 Languages</h2>
+            <p id="picker-active-count" class="picker-count">117 / 117 active</p>
+          </div>
+          <button id="picker-close-btn" class="icon-close-btn" type="button" aria-label="Collapse language picker">
+            ×
+          </button>
+        </div>
+
+        <div class="picker-search-wrap">
+          <input
+            id="language-search"
+            class="picker-search"
+            type="search"
+            placeholder="Search language or script..."
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </div>
+
+        <div id="preset-row" class="preset-row" role="group" aria-label="Language presets"></div>
+
+        <div class="bulk-row">
+          <button id="select-all-btn" class="bulk-btn" type="button">Select All</button>
+          <button id="clear-btn" class="bulk-btn" type="button">Clear (Keep 1)</button>
+        </div>
+
+        <p id="min-warning" class="min-warning" role="status" aria-live="polite"></p>
+
+        <div id="language-list" class="language-list" role="listbox" aria-multiselectable="true"></div>
+      </aside>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
