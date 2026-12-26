@@ -121,6 +121,8 @@ function fitPhraseFont(ctx, phrase, maxWidth, maxHeight, fontFamily, weight = 60
   ctx.font = `${prefix}${weight} ${fontSize}px ${fontFamily}`;
 }
 
+let cachedAtlasBuffer = null;
+
 /**
  * Builds a single shared RGBA DataTexture atlas containing all 117 "I love you" phrases
  * plus Srijita's heart phrase (index 117):
@@ -134,6 +136,35 @@ export function createTextAtlas(maxTextureSize = 4096, maxAnisotropy = 4) {
 
   const cellWidth = atlasWidth / ATLAS_COLS;   // 512 or 256
   const cellHeight = atlasHeight / ATLAS_ROWS; // 128 or 64
+
+  if (
+    cachedAtlasBuffer &&
+    cachedAtlasBuffer.atlasWidth === atlasWidth &&
+    cachedAtlasBuffer.atlasHeight === atlasHeight
+  ) {
+    const texture = new THREE.DataTexture(
+      cachedAtlasBuffer.atlasData,
+      atlasWidth,
+      atlasHeight,
+      THREE.RGBAFormat
+    );
+    texture.colorSpace = THREE.NoColorSpace;
+    texture.premultiplyAlpha = false;
+    texture.flipY = false;
+    texture.generateMipmaps = true;
+    texture.minFilter = THREE.LinearMipmapLinearFilter;
+    texture.magFilter = THREE.LinearFilter;
+    texture.anisotropy = Math.min(8, maxAnisotropy || 4);
+    texture.needsUpdate = true;
+
+    return {
+      texture,
+      cols: ATLAS_COLS,
+      rows: ATLAS_ROWS,
+      cellAspect: cellWidth / cellHeight,
+    };
+  }
+
   const sdfSpread = useHighRes ? 10 : 6;
   const pad = sdfSpread + 2;
 
@@ -247,6 +278,12 @@ export function createTextAtlas(maxTextureSize = 4096, maxAnisotropy = 4) {
     renderCellToAtlas(i, LANGUAGES[i].phrase, false);
   }
   renderCellToAtlas(SRIJITA_HEART_INDEX, SRIJITA_HEART_PHRASE, true);
+
+  cachedAtlasBuffer = {
+    atlasData,
+    atlasWidth,
+    atlasHeight,
+  };
 
   const texture = new THREE.DataTexture(atlasData, atlasWidth, atlasHeight, THREE.RGBAFormat);
   texture.colorSpace = THREE.NoColorSpace;

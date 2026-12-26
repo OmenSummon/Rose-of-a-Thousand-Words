@@ -1,13 +1,15 @@
 import { LANGUAGES, SRIJITA_HEART_INDEX, SRIJITA_HEART_PHRASE } from '../data/languages.js';
 
 export class OverlayController {
-  constructor({ onReplay, onCycleHighlight, onExitFocus } = {}) {
+  constructor({ onReplay, onCycleHighlight, onExitFocus, onOpenNewYear } = {}) {
     this.onReplay = onReplay || (() => {});
     this.onCycleHighlight = onCycleHighlight || (() => {});
     this.onExitFocus = onExitFocus || (() => {});
+    this.onOpenNewYear = onOpenNewYear || (() => {});
 
     this.introRevealEl = document.getElementById('intro-reveal');
     this.replayBtn = document.getElementById('replay-btn');
+    this.newYearBtn = document.getElementById('newyear-btn');
     this.phrasePill = document.getElementById('phrase-pill');
     this.phraseSwapInner = document.getElementById('phrase-swap-inner');
     this.phraseLangEl = document.getElementById('phrase-lang-name');
@@ -40,6 +42,7 @@ export class OverlayController {
 
   _bindEvents() {
     this._onReplayClick = () => this.onReplay();
+    this._onNewYearClick = () => this.onOpenNewYear();
     this._onPhraseClick = () => this.advanceTicker(true);
     this._onBackClick = () => this.onExitFocus();
     this._onMotionChange = (e) => {
@@ -47,6 +50,7 @@ export class OverlayController {
     };
 
     this.replayBtn.addEventListener('click', this._onReplayClick);
+    this.newYearBtn?.addEventListener('click', this._onNewYearClick);
     this.phrasePill.addEventListener('click', this._onPhraseClick);
     this.focusBackBtn.addEventListener('click', this._onBackClick);
     if (this.reducedMotionQuery.addEventListener) {
@@ -219,6 +223,7 @@ export class OverlayController {
     if (this.swapTimer) clearTimeout(this.swapTimer);
     if (this.toastTimer) clearTimeout(this.toastTimer);
     this.replayBtn.removeEventListener('click', this._onReplayClick);
+    this.newYearBtn?.removeEventListener('click', this._onNewYearClick);
     this.phrasePill.removeEventListener('click', this._onPhraseClick);
     this.focusBackBtn.removeEventListener('click', this._onBackClick);
     if (this.reducedMotionQuery.removeEventListener) {

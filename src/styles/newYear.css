@@ -1,0 +1,937 @@
+#newyear-root[hidden] {
+  display: none;
+}
+
+.ny-chapter {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* Soft backdrop blur scrim over dimmed portrait in Scene 2 */
+.ny-blur-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 8, 22, 0.42);
+  backdrop-filter: blur(0px);
+  -webkit-backdrop-filter: blur(0px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.65s var(--ease-smooth), backdrop-filter 0.65s var(--ease-smooth), -webkit-backdrop-filter 0.65s var(--ease-smooth);
+}
+
+.ny-blur-scrim.is-visible {
+  opacity: 1;
+  backdrop-filter: blur(11px);
+  -webkit-backdrop-filter: blur(11px);
+}
+
+.ny-top-bar {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: max(1rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right)) 0.75rem max(1.25rem, env(safe-area-inset-left));
+  pointer-events: none;
+}
+
+.ny-top-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  pointer-events: auto;
+}
+
+.ny-pill-btn {
+  pointer-events: auto;
+  min-height: 38px;
+  padding: 0.48rem 0.92rem;
+  border-radius: 999px;
+  border: 1px solid rgba(186, 230, 253, 0.28);
+  background: rgba(6, 12, 26, 0.72);
+  color: #e0f2fe;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: background 0.24s var(--ease-smooth), border-color 0.24s var(--ease-smooth), transform 0.2s var(--ease-smooth);
+}
+
+.ny-pill-btn:hover {
+  background: rgba(14, 28, 56, 0.88);
+  border-color: rgba(125, 211, 252, 0.58);
+  transform: translateY(-1px);
+}
+
+.ny-pill-btn[hidden] {
+  display: none;
+}
+
+/* Entry Screen */
+.ny-entry {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  text-align: center;
+  pointer-events: auto;
+  opacity: 0;
+  transition: opacity 0.45s var(--ease-smooth);
+}
+
+.ny-entry.is-visible {
+  opacity: 1;
+}
+
+.ny-entry[hidden] {
+  display: none;
+}
+
+.ny-eyebrow {
+  margin: 0 0 0.55rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: rgba(253, 224, 155, 0.85);
+}
+
+.ny-entry-title {
+  margin: 0 0 1.65rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  color: #fff8e7;
+  text-shadow: 0 0 32px rgba(245, 185, 85, 0.4);
+}
+
+/* Scene 1 Subtle Bottom Continue */
+.ny-scene1-footer {
+  position: absolute;
+  left: 50%;
+  bottom: max(1.45rem, env(safe-area-inset-bottom));
+  transform: translate(-50%, 10px);
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.55s var(--ease-smooth), transform 0.55s var(--ease-smooth);
+}
+
+.ny-scene1-footer.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+
+.ny-scene1-footer[hidden] {
+  display: none;
+}
+
+.ny-continue-pill {
+  min-height: 42px;
+  padding: 0.56rem 1.45rem;
+  border-radius: 999px;
+  border: 1px solid rgba(253, 224, 155, 0.45);
+  background: rgba(16, 12, 8, 0.72);
+  color: #fef3c7;
+  font-family: var(--font-ui);
+  font-size: 0.84rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 24px rgba(245, 185, 85, 0.16);
+  transition: transform 0.22s var(--ease-smooth), background 0.22s var(--ease-smooth), border-color 0.22s var(--ease-smooth);
+}
+
+.ny-continue-pill:hover {
+  transform: translateY(-1px);
+  background: rgba(44, 28, 12, 0.84);
+  border-color: rgba(254, 240, 199, 0.75);
+}
+
+/* Scene 2: Centered Apology Modal */
+.ny-center-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.97);
+  transition: opacity 0.55s var(--ease-smooth), transform 0.55s var(--ease-smooth);
+}
+
+.ny-center-modal.is-visible {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+.ny-center-modal[hidden] {
+  display: none;
+}
+
+/* Scene 3: Lower-positioned Finale Modal keeping flowers as the hero visual */
+.ny-bottom-modal {
+  position: absolute;
+  left: 50%;
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  transform: translate(-50%, 14px);
+  width: min(92vw, 480px);
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.65s var(--ease-smooth), transform 0.65s var(--ease-smooth);
+}
+
+.ny-bottom-modal.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+
+.ny-bottom-modal[hidden] {
+  display: none;
+}
+
+.ny-card {
+  width: min(92vw, 490px);
+  padding: 1.45rem 1.55rem 1.35rem;
+  border-radius: 24px;
+  background: rgba(8, 12, 24, 0.78);
+  border: 1px solid rgba(253, 224, 155, 0.34);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.68), 0 0 44px rgba(245, 185, 85, 0.14);
+  text-align: center;
+}
+
+.ny-card-finale {
+  width: 100%;
+  padding: 1.15rem 1.35rem 1.1rem;
+  border-color: rgba(125, 211, 252, 0.38);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65), 0 0 46px rgba(56, 189, 248, 0.22);
+}
+
+.ny-card-kicker {
+  margin: 0 0 0.5rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(253, 224, 155, 0.88);
+}
+
+.ny-kicker-cyan {
+  color: rgba(125, 211, 252, 0.94);
+}
+
+.ny-card-text {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.16rem, 2.5vw, 1.42rem);
+  line-height: 1.48;
+  color: #fff8ee;
+}
+
+.ny-card-actions {
+  margin-top: 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.ny-primary-btn {
+  min-height: 42px;
+  padding: 0.58rem 1.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(254, 240, 199, 0.55);
+  background: linear-gradient(135deg, rgba(217, 144, 48, 0.92), rgba(168, 96, 22, 0.94));
+  color: #fffdf8;
+  font-family: var(--font-ui);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(217, 144, 48, 0.28);
+  transition: transform 0.22s var(--ease-smooth), box-shadow 0.22s var(--ease-smooth), filter 0.22s var(--ease-smooth);
+}
+
+.ny-primary-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+  box-shadow: 0 14px 32px rgba(245, 185, 85, 0.36);
+}
+
+.ny-btn-cyan {
+  border-color: rgba(186, 230, 253, 0.55);
+  background: linear-gradient(135deg, rgba(14, 116, 168, 0.92), rgba(12, 74, 110, 0.95));
+  box-shadow: 0 10px 26px rgba(56, 189, 248, 0.28);
+}
+
+.ny-btn-cyan:hover {
+  box-shadow: 0 14px 32px rgba(56, 189, 248, 0.42);
+}
+
+.ny-ghost-btn {
+  min-height: 42px;
+  padding: 0.56rem 1.2rem;
+  border-radius: 999px;
+  border: 1px solid rgba(186, 230, 253, 0.32);
+  background: rgba(15, 23, 42, 0.65);
+  color: #e0f2fe;
+  font-family: var(--font-ui);
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.22s var(--ease-smooth), border-color 0.22s var(--ease-smooth);
+}
+
+.ny-ghost-btn:hover {
+  background: rgba(30, 58, 108, 0.72);
+  border-color: rgba(125, 211, 252, 0.6);
+}
+
+.ny-pill-btn:focus-visible,
+.ny-continue-pill:focus-visible,
+.ny-primary-btn:focus-visible,
+.ny-ghost-btn:focus-visible {
+  outline: 2px solid #fde68a;
+  outline-offset: 2px;
+}
+
+/* Scene 3: Interactive "Ignite the New Year" HUD + Glowing Golden Progress Bar */
+.ny-bud-hud {
+  position: absolute;
+  top: clamp(3.9rem, 9vh, 4.7rem);
+  left: 50%;
+  transform: translate(-50%, -10px);
+  z-index: 6;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  width: min(90vw, 430px);
+  padding: 0.65rem 1rem 0.72rem;
+  border-radius: 18px;
+  border: 1px solid rgba(253, 224, 155, 0.34);
+  background: rgba(10, 17, 40, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42), 0 0 24px rgba(245, 185, 85, 0.12);
+  opacity: 0;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.ny-bud-hud.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.ny-bud-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  color: rgba(242, 248, 255, 0.94);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: clamp(0.74rem, 1.8vw, 0.84rem);
+  letter-spacing: 0.015em;
+}
+
+.ny-bud-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ny-bud-count {
+  flex-shrink: 0;
+  padding: 0.14rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(246, 211, 132, 0.16);
+  border: 1px solid rgba(246, 211, 132, 0.45);
+  color: #ffe39c;
+  font-weight: 600;
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ny-bud-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(148, 176, 224, 0.18);
+  overflow: hidden;
+}
+
+.ny-bud-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f59e0b 0%, #fde68a 55%, #ffffff 100%);
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.8);
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Falling golden sparkles / light ribbons overlay for Grand Finale */
+.ny-confetti-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.ny-confetti-layer.is-visible {
+  opacity: 1;
+}
+
+.ny-confetti-piece {
+  position: absolute;
+  top: -8%;
+  left: var(--x, 50%);
+  color: #ffe39c;
+  font-size: clamp(0.75rem, 1.8vw, 1.15rem);
+  text-shadow: 0 0 10px rgba(255, 214, 118, 0.9);
+  animation: nyConfettiFall var(--d, 5s) linear var(--dl, 0s) infinite;
+}
+
+@keyframes nyConfettiFall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg) scale(0.8);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.95;
+  }
+  85% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(24px, 108vh, 0) rotate(360deg) scale(1.1);
+    opacity: 0;
+  }
+}
+
+/* Scene 3: Ornate Calligraphy Happy New Year Sky Celebration Banner */
+.ny-finale-banner {
+  position: absolute;
+  top: clamp(3.9rem, 10.5vh, 6.1rem);
+  left: 50%;
+  transform: translate(-50%, -16px) scale(0.95);
+  z-index: 6;
+  pointer-events: none;
+  width: min(94vw, 720px);
+  text-align: center;
+  opacity: 0;
+  transition: opacity 1.05s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ny-finale-banner.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.ny-banner-dividers {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-bottom: 0.25rem;
+}
+
+.ny-banner-line {
+  width: clamp(48px, 13vw, 125px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 224, 150, 0.78), transparent);
+}
+
+.ny-banner-star {
+  color: #ffe5a3;
+  font-size: 0.9rem;
+  text-shadow: 0 0 14px rgba(255, 215, 120, 0.95);
+}
+
+.ny-banner-title {
+  position: relative;
+  margin: 0;
+  font-family: 'Great Vibes', 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(2.85rem, 8vw, 5.25rem);
+  line-height: 1.08;
+  letter-spacing: 0.02em;
+  background: linear-gradient(115deg, #fff9e6 0%, #f5cd79 26%, #fff4c8 50%, #eab954 74%, #fff9e6 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 22px rgba(255, 212, 120, 0.55)) drop-shadow(0 4px 18px rgba(4, 10, 26, 0.85));
+  animation: nyGoldShimmer 5.5s ease-in-out infinite;
+}
+
+/* Subtle golden horizontal lens flare behind calligraphy title */
+.ny-banner-title::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  transform: translate(-50%, -50%);
+  width: 78%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255, 232, 168, 0.55), transparent);
+  filter: blur(2px);
+  pointer-events: none;
+}
+
+.ny-banner-sub {
+  margin: 0.35rem auto 0;
+  max-width: 92%;
+  font-family: 'Cormorant Garamond', 'Playfair Display', 'Georgia', serif;
+  font-style: italic;
+  font-size: clamp(1rem, 2.5vw, 1.38rem);
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: rgba(238, 246, 255, 0.94);
+  text-shadow: 0 2px 14px rgba(4, 10, 24, 0.9);
+}
+
+@keyframes nyGoldShimmer {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+/* Scene 2: Frosted Glass Wipe Reveal Stage */
+.ny-card-apology {
+  width: min(92vw, 510px);
+}
+
+.ny-frost-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  padding: 1.1rem 0.9rem;
+  border: 1px solid rgba(186, 226, 255, 0.22);
+  background: rgba(14, 24, 48, 0.45);
+}
+
+.ny-frost-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 1;
+  transition: opacity 0.65s ease;
+}
+
+.ny-frost-canvas.is-cleared {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ny-frost-prompt {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  padding: 0.42rem 0.95rem;
+  border-radius: 999px;
+  background: rgba(10, 22, 48, 0.72);
+  border: 1px solid rgba(200, 232, 255, 0.45);
+  color: #e6f4ff;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  transition: opacity 0.4s ease;
+}
+
+.ny-frost-prompt.is-hidden {
+  opacity: 0;
+}
+
+.ny-primary-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  filter: grayscale(0.35);
+  transform: none !important;
+  box-shadow: none;
+}
+
+/* Scene 3: Exploration Tracker & Sky Lantern Pill */
+.ny-explore-dock {
+  position: absolute;
+  left: max(1rem, env(safe-area-inset-left));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 6;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: calc(100vw - 2rem);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.ny-explore-dock.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.ny-explore-pill {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+  padding: 0.42rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid rgba(186, 226, 255, 0.24);
+  background: rgba(8, 16, 36, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: rgba(215, 232, 252, 0.85);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.73rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ny-explore-dock.is-highlighted .ny-explore-pill {
+  border-color: rgba(253, 224, 155, 0.45);
+  box-shadow: 0 0 20px rgba(245, 185, 85, 0.16);
+}
+
+.ny-stat-item.is-complete {
+  color: #fde68a;
+  font-weight: 600;
+}
+
+.ny-stat-sep {
+  opacity: 0.45;
+}
+
+.ny-wish-pill-btn {
+  pointer-events: auto;
+  min-height: 34px;
+  padding: 0.38rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(253, 224, 155, 0.52);
+  background: linear-gradient(135deg, rgba(180, 92, 24, 0.85), rgba(120, 56, 14, 0.88));
+  color: #fff6dc;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 6px 18px rgba(245, 158, 11, 0.25);
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.ny-wish-pill-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.1);
+}
+
+.ny-sky-hint {
+  display: inline-block;
+  margin: 0.55rem auto 0;
+  padding: 0.28rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid rgba(253, 224, 155, 0.28);
+  background: rgba(8, 16, 36, 0.55);
+  color: rgba(254, 243, 199, 0.9);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.74rem;
+  letter-spacing: 0.02em;
+}
+
+/* Activity Modals: Memory Card, 12 Promises Cabin, Sky Lantern Wish */
+.ny-activity-modal {
+  z-index: 8;
+}
+
+.ny-modal-heading {
+  margin: 0 0 0.55rem;
+  font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(1.38rem, 3.2vw, 1.85rem);
+  color: #fff4dd;
+}
+
+.ny-card-note-body {
+  font-size: clamp(1.06rem, 2.2vw, 1.26rem);
+  color: #f8fafc;
+}
+
+.ny-card-fireside {
+  width: min(94vw, 620px);
+  max-height: min(86vh, 680px);
+  overflow-y: auto;
+  border-color: rgba(251, 146, 60, 0.45);
+  background: radial-gradient(circle at 50% 0%, rgba(124, 45, 18, 0.42), rgba(12, 10, 18, 0.92));
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.78), 0 0 48px rgba(249, 115, 22, 0.2);
+}
+
+.ny-fireside-sub {
+  margin: 0 0 0.9rem;
+  font-size: 0.82rem;
+  color: rgba(254, 215, 170, 0.86);
+}
+
+.ny-envelopes-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.ny-envelope {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  min-height: 68px;
+  padding: 0.55rem 0.4rem;
+  border-radius: 12px;
+  border: 1px solid rgba(253, 224, 155, 0.3);
+  background: linear-gradient(160deg, rgba(68, 42, 24, 0.82), rgba(36, 20, 12, 0.9));
+  color: #fef3c7;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ny-envelope:hover {
+  transform: translateY(-2px);
+  border-color: rgba(253, 224, 155, 0.65);
+}
+
+.ny-envelope.is-selected {
+  border-color: #fcd34d;
+  box-shadow: 0 0 18px rgba(251, 191, 36, 0.32);
+}
+
+.ny-env-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 16px;
+  background: linear-gradient(180deg, rgba(255, 228, 176, 0.16), transparent);
+  transform-origin: top center;
+  transition: transform 0.35s ease;
+}
+
+.ny-envelope.is-breaking .ny-env-flap,
+.ny-envelope.is-opened .ny-env-flap {
+  transform: rotateX(150deg);
+}
+
+.ny-env-seal {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #dc2626 0%, #991b1b 100%);
+  color: #fef08a;
+  font-size: 0.68rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  transition: transform 0.28s ease, opacity 0.28s ease;
+}
+
+.ny-envelope.is-breaking .ny-env-seal {
+  transform: scale(1.45) rotate(25deg);
+  opacity: 0;
+}
+
+.ny-envelope.is-opened .ny-env-seal {
+  background: rgba(253, 224, 155, 0.2);
+  color: #fde68a;
+}
+
+.ny-env-month {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.ny-env-status {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.72;
+}
+
+.ny-promise-reader {
+  margin-top: 0.95rem;
+  padding: 0.95rem 1.1rem;
+  border-radius: 14px;
+  border: 1px solid rgba(253, 224, 155, 0.35);
+  background: rgba(20, 14, 12, 0.78);
+  text-align: center;
+}
+
+.ny-promise-month {
+  margin: 0 0 0.2rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #fcd34d;
+}
+
+.ny-promise-heading {
+  margin: 0 0 0.4rem;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.25rem;
+  color: #fffbeb;
+}
+
+.ny-promise-body {
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: 1.14rem;
+  line-height: 1.45;
+  color: #f8fafc;
+}
+
+.ny-wish-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.ny-wish-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.85rem 1rem;
+  border-radius: 14px;
+  border: 1px solid rgba(253, 224, 155, 0.35);
+  background: rgba(10, 16, 36, 0.72);
+  color: #fffbeb;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.94rem;
+  line-height: 1.45;
+  resize: none;
+}
+
+.ny-wish-input:focus {
+  outline: 2px solid #fcd34d;
+  outline-offset: 1px;
+}
+
+@media (max-width: 767px) {
+  .ny-blur-scrim.is-visible {
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+  }
+
+  .ny-card {
+    padding: 1.15rem 1.15rem;
+    backdrop-filter: blur(9px);
+    -webkit-backdrop-filter: blur(9px);
+  }
+
+  .ny-bud-hud {
+    top: 3.65rem;
+    padding: 0.52rem 0.78rem 0.58rem;
+  }
+
+  .ny-explore-dock {
+    left: 50%;
+    bottom: auto;
+    top: 3.55rem;
+    transform: translate(-50%, -6px);
+    justify-content: center;
+    width: calc(100vw - 1.25rem);
+  }
+
+  .ny-explore-dock.is-visible {
+    transform: translate(-50%, 0);
+  }
+
+  .ny-explore-dock:not(.is-highlighted) {
+    top: auto;
+    bottom: max(0.85rem, env(safe-area-inset-bottom));
+    transform: translate(-50%, 0);
+  }
+
+  .ny-finale-banner {
+    top: 6.7rem;
+  }
+
+  .ny-envelopes-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-blur-scrim,
+  .ny-entry,
+  .ny-scene1-footer,
+  .ny-center-modal,
+  .ny-bottom-modal,
+  .ny-bud-hud,
+  .ny-bud-fill,
+  .ny-explore-dock,
+  .ny-frost-canvas,
+  .ny-confetti-layer,
+  .ny-finale-banner,
+  .ny-pill-btn,
+  .ny-continue-pill,
+  .ny-primary-btn,
+  .ny-ghost-btn {
+    transition-duration: 0.05s !important;
+  }
+
+  .ny-banner-title,
+  .ny-confetti-piece {
+    animation: none !important;
+  }
+
+  .ny-confetti-piece {
+    display: none;
+  }
+
+  .ny-primary-btn:hover,
+  .ny-pill-btn:hover,
+  .ny-continue-pill:hover,
+  .ny-envelope:hover,
+  .ny-wish-pill-btn:hover {
+    transform: none !important;
+  }
+}

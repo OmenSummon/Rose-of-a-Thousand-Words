@@ -49,6 +49,7 @@ export class RoseExperience {
     this.userInteractedCamera = false;
     this.currentStage = 0;
     this.disposed = false;
+    this.paused = false;
     this.bloomTimeline = null;
     this.cameraTween = null;
     this.pulseTween = null;
@@ -315,15 +316,65 @@ export class RoseExperience {
    * Requests an immediate animation frame if the loop is currently sleeping idle.
    */
   requestRender() {
+    if (this.paused || this.disposed) return;
     this.needsRender = true;
     if (this.idleWakeTimer) {
       clearTimeout(this.idleWakeTimer);
       this.idleWakeTimer = null;
     }
-    if (!this.disposed && this.rafId === null) {
+    if (this.rafId === null) {
       this.lastFrameTime = performance.now();
       this.rafId = requestAnimationFrame(this._animate);
     }
+  }
+
+  /**
+   * Pauses the RoseExperience rAF loop and input listeners when switching to another chapter.
+   */
+  pause() {
+    if (this.paused || this.disposed) return;
+    this.paused = true;
+    if (this.rafId !== null) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+    if (this.idleWakeTimer) {
+      clearTimeout(this.idleWakeTimer);
+      this.idleWakeTimer = null;
+    }
+    this.activePointers.clear();
+    this.controls.enabled = false;
+    if (this.bloomTimeline) this.bloomTimeline.pause();
+    if (this.cameraTween) this.cameraTween.pause();
+    if (this.pulseTween) this.pulseTween.pause();
+  }
+
+  /**
+   * Resumes the RoseExperience rAF loop, controls, and renderer state when returning from another chapter.
+   */
+  resume() {
+    if (!this.paused || this.disposed) return;
+    this.paused = false;
+    this.controls.enabled = true;
+    this.renderer.setClearColor(0x050508, 1);
+    this._handleResize();
+    if (this.bloomTimeline) this.bloomTimeline.resume();
+    if (this.cameraTween) this.cameraTween.resume();
+    if (this.pulseTween) this.pulseTween.resume();
+    this.requestRender();
+  }
+
+  /**
+   * Exposes the shared WebGLRenderer and prebuilt SDF text atlas so chapters
+   * never allocate a second WebGL context or duplicate GPU texture memory on mobile.
+   */
+  getSharedContext() {
+    return {
+      renderer: this.renderer,
+      atlasTexture: this.atlasTexture,
+      atlasCols: this.roseMaterial.uniforms.uAtlasCols.value,
+      atlasRows: this.roseMaterial.uniforms.uAtlasRows.value,
+    };
   }
 
   _bindEvents() {
@@ -363,7 +414,7 @@ export class RoseExperience {
   }
 
   _handleResize() {
-    if (this.disposed) return;
+    if (this.disposed || this.paused) return;
     const width = this.container.clientWidth || window.innerWidth;
     const height = this.container.clientHeight || window.innerHeight;
     this.baseDpr = this._getCappedDpr();
@@ -385,6 +436,7 @@ export class RoseExperience {
   }
 
   _handleWheel(e) {
+    if (this.paused) return;
     e.preventDefault();
     e.stopPropagation();
 
@@ -408,12 +460,14 @@ export class RoseExperience {
   }
 
   _handleKeyDown(e) {
+    if (this.paused) return;
     if (e.key === 'Escape' && this.isFocused) {
       this.resetView();
     }
   }
 
   _handlePointerDown(e) {
+    if (this.paused) return;
     this._updateCanvasRect();
     this.activePointers.set(e.pointerId, {
       startX: e.clientX,
@@ -433,6 +487,7 @@ export class RoseExperience {
   }
 
   _handlePointerMove(e) {
+    if (this.paused) return;
     const entry = this.activePointers.get(e.pointerId);
     if (entry) {
       const dx = e.clientX - entry.startX;
@@ -459,6 +514,7 @@ export class RoseExperience {
   }
 
   _handlePointerUp(e) {
+    if (this.paused) return;
     const entry = this.activePointers.get(e.pointerId);
     this.activePointers.delete(e.pointerId);
 
@@ -1181,7 +1237,7 @@ export class RoseExperience {
   }
 
   _animate(now) {
-    if (this.disposed) return;
+    if (this.disposed || this.paused) return;
 
     const rawDeltaMs = Math.max(0.5, now - this.lastFrameTime);
     this.lastFrameTime = now;

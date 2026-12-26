@@ -26,8 +26,81 @@ async function startRoseExperience() {
   ]);
 
   const container = document.getElementById('canvas-container');
+  const appEl = document.getElementById('app');
   let experience = null;
   let picker = null;
+  let newYearCtrl = null;
+  let openingNewYear = false;
+  let chapterAudio = null;
+
+  const unlockChapterAudio = (fromUserGesture) => {
+    if (!chapterAudio) {
+      chapterAudio = new Audio('/background-music.mp3');
+      chapterAudio.loop = true;
+      chapterAudio.preload = 'auto';
+    }
+    chapterAudio.muted = false;
+    chapterAudio.volume = 0;
+    try {
+      chapterAudio.currentTime = 0;
+    } catch {
+      // Ignore if metadata not loaded yet
+    }
+
+    let playPromise = null;
+    if (fromUserGesture) {
+      try {
+        playPromise = chapterAudio.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {});
+        }
+      } catch {
+        playPromise = null;
+      }
+    }
+    return { existingAudio: chapterAudio, playPromise };
+  };
+
+  const openNewYearChapter = async (fromUserGesture = true) => {
+    if (newYearCtrl || openingNewYear) return;
+    openingNewYear = true;
+    const audioSeed = unlockChapterAudio(fromUserGesture);
+    try {
+      picker?.setCollapsed(true);
+      experience?.pause();
+      appEl.classList.add('is-newyear-active');
+
+      const { NewYearController } = await import('./ui/NewYearController.js');
+      newYearCtrl = new NewYearController({
+        sharedContext: experience?.getSharedContext() || null,
+        preloadedAudio: audioSeed.existingAudio,
+        autoPlayPromise: audioSeed.playPromise,
+        onExit: () => {
+          newYearCtrl = null;
+          appEl.classList.remove('is-newyear-active');
+          experience?.resume();
+        },
+      });
+    } catch (err) {
+      console.error('[NewYearChapter] Failed to open:', err);
+      try {
+        audioSeed.existingAudio?.pause();
+      } catch {
+        // Ignore
+      }
+      try {
+        newYearCtrl?.dispose?.();
+      } catch {
+        // Ignore secondary cleanup error
+      }
+      newYearCtrl = null;
+      appEl.classList.remove('is-newyear-active');
+      experience?.resume();
+      overlay?.showToast('Unable to open the New Year note right now.');
+    } finally {
+      openingNewYear = false;
+    }
+  };
 
   const overlay = new OverlayController({
     onReplay: () => {
@@ -39,6 +112,9 @@ async function startRoseExperience() {
     },
     onExitFocus: () => {
       experience?.resetView();
+    },
+    onOpenNewYear: () => {
+      openNewYearChapter(true);
     },
   });
 
@@ -84,6 +160,11 @@ async function startRoseExperience() {
       experience?.setHighlightLanguage(0);
     },
   });
+
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('chapter') === 'newyear' || window.location.hash === '#newyear') {
+    openNewYearChapter();
+  }
 }
 
 function bootstrap() {

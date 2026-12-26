@@ -4,8 +4,16 @@ const HOW_MUCH_LABELS = {
   a_little: 'A little',
   no_love: 'No love for you',
 };
-const ALLOWED_KEYS = new Set(['answer', 'howMuch', 'sessionId', 'clientTime']);
+const ALLOWED_KEYS = new Set([
+  'type',
+  'answer',
+  'howMuch',
+  'wishText',
+  'sessionId',
+  'clientTime',
+]);
 const SESSION_ID_RE = /^[a-zA-Z0-9_-]{8,64}$/;
+const MAX_WISH_LENGTH = 320;
 
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 const RATE_MAX_REQUESTS = 10;
@@ -84,7 +92,39 @@ export function validateNotifyPayload(body) {
     }
   }
 
-  const { answer, howMuch, sessionId } = body;
+  const { type, answer, howMuch, wishText, sessionId } = body;
+
+  if (sessionId !== undefined && (typeof sessionId !== 'string' || !SESSION_ID_RE.test(sessionId))) {
+    return { ok: false, error: 'Invalid session identifier.' };
+  }
+
+  if (type === 'wish') {
+    if (answer !== undefined || howMuch !== undefined) {
+      return { ok: false, error: 'Unexpected fields for wish payload.' };
+    }
+    if (typeof wishText !== 'string') {
+      return { ok: false, error: 'Invalid wish text.' };
+    }
+    const cleaned = wishText.replace(/[\x00-\x1f\x7f]/g, ' ').trim();
+    if (!cleaned || cleaned.length > MAX_WISH_LENGTH) {
+      return { ok: false, error: 'Wish text must be between 1 and 320 characters.' };
+    }
+    return {
+      ok: true,
+      value: {
+        type: 'wish',
+        wishText: cleaned,
+        sessionId: sessionId || null,
+      },
+    };
+  }
+
+  if (type !== undefined && type !== 'answer') {
+    return { ok: false, error: 'Invalid payload type.' };
+  }
+  if (wishText !== undefined) {
+    return { ok: false, error: 'Unexpected wish field.' };
+  }
 
   if (typeof answer !== 'string' || !ALLOWED_ANSWERS.has(answer)) {
     return { ok: false, error: 'Invalid answer.' };
@@ -98,13 +138,10 @@ export function validateNotifyPayload(body) {
     return { ok: false, error: 'Unexpected follow-up answer for "no".' };
   }
 
-  if (sessionId !== undefined && (typeof sessionId !== 'string' || !SESSION_ID_RE.test(sessionId))) {
-    return { ok: false, error: 'Invalid session identifier.' };
-  }
-
   return {
     ok: true,
     value: {
+      type: 'answer',
       answer,
       howMuch: answer === 'yes' ? howMuch : null,
       sessionId: sessionId || null,
@@ -112,7 +149,33 @@ export function validateNotifyPayload(body) {
   };
 }
 
-export function buildNotificationMessage({ answer, howMuch, now = new Date() }) {
+export function buildWishNotificationMessage({ wishText, now = new Date() }) {
+  const { shortTime, fullDateTime } = formatIstTimestamp(now);
+  const summary = `Srijita released a 2027 Wish | Time: ${shortTime}`;
+  const subject = '🏮 Srijita released a 2027 Sky Lantern Wish ✨';
+  const text = [
+    summary,
+    '',
+    `Wish: "${wishText}"`,
+    `Time: ${fullDateTime}`,
+  ].join('\n');
+  const html = `
+    <div style="font-family: Georgia, serif; background: #071024; color: #f8fafc; padding: 24px; border-radius: 12px; border: 1px solid rgba(253,224,155,0.35); max-width: 520px;">
+      <p style="margin: 0 0 8px; font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; color: #fcd34d;">New Year Sky Lantern</p>
+      <h2 style="margin: 0 0 14px; color: #fef3c7; font-weight: 600;">Srijita released a wish for 2027 🏮</h2>
+      <blockquote style="margin: 0 0 16px; padding: 12px 16px; background: rgba(253,224,155,0.08); border-left: 3px solid #f59e0b; border-radius: 6px; font-style: italic; font-size: 16px; color: #fffbeb;">
+        “${escapeHtml(wishText)}”
+      </blockquote>
+      <p style="margin: 0; font-size: 13px; color: rgba(248,250,252,0.72);">Released at ${escapeHtml(fullDateTime)}</p>
+    </div>
+  `.trim();
+  return { summary, subject, text, html };
+}
+
+export function buildNotificationMessage({ type = 'answer', answer, howMuch, wishText, now = new Date() }) {
+  if (type === 'wish') {
+    return buildWishNotificationMessage({ wishText, now });
+  }
   const { shortTime, fullDateTime } = formatIstTimestamp(now);
 
   if (answer === 'yes') {
@@ -226,9 +289,10 @@ export async function handleNotifyRequest({
     };
   }
 
-  const { answer, howMuch, sessionId } = validation.value;
+  const { type, answer, howMuch, wishText, sessionId } = validation.value;
 
-  if (sessionId) {
+  // Deduplicate single intro answers per sessionId, while allowing multiple sky-lantern wishes (still IP rate-limited)
+  if (type === 'answer' && sessionId) {
     if (seenSessions.has(sessionId)) {
       return {
         status: 200,
@@ -254,7 +318,7 @@ export async function handleNotifyRequest({
     };
   }
 
-  const { subject, text, html } = buildNotificationMessage({ answer, howMuch });
+  const { subject, text, html } = buildNotificationMessage({ type, answer, howMuch, wishText });
 
   try {
     const resendRes = await fetchImpl('https://api.resend.com/emails', {

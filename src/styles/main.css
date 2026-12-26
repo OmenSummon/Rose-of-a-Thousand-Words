@@ -41,8 +41,14 @@ body {
 }
 
 #app.is-intro-active .top-bar,
-#app.is-intro-active .bottom-overlay {
+#app.is-intro-active .bottom-overlay,
+#app.is-newyear-active .top-bar,
+#app.is-newyear-active .bottom-overlay,
+#app.is-newyear-active .focus-overlay,
+#app.is-newyear-active .language-picker,
+#app.is-newyear-active .intro-reveal {
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
 }
 
@@ -417,6 +423,18 @@ body {
 
 .glass-btn-accent {
   border-color: rgba(225, 29, 72, 0.42);
+}
+
+.glass-btn-seasonal {
+  border-color: rgba(253, 224, 155, 0.36);
+  color: #fef3c7;
+  box-shadow: 0 0 18px rgba(245, 185, 85, 0.14);
+}
+
+.glass-btn-seasonal:hover {
+  background: rgba(45, 28, 14, 0.84);
+  border-color: rgba(253, 224, 155, 0.65);
+  box-shadow: 0 6px 22px rgba(245, 185, 85, 0.28);
 }
 
 .count-pill {

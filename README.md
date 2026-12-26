@@ -16,6 +16,13 @@ Zero 3D model files and zero external image files are used—the rose geometry i
 - **Procedural 3D Rose (~22,000 text instances, SDF Close-Up + LOD):**
   - Golden-angle spiral petals (`42` layered petals), curved stem & calyx receptacle, trifoliate rose leaves, and sepals.
   - Tap/click any petal or pick any language from the 117-language list for an upright surface-aligned SDF close-up with spatial neighbor LOD culling and smooth `focusOn()` / `resetView()` camera flights.
+- **Lazy-Loaded Christmas & New Year Chapter (`?chapter=newyear` or `✨ New Year Note`):**
+  - Shares the main `WebGLRenderer` and `createTextAtlas()` GPU texture (pausing `RoseExperience`'s render loop while open for mobile/iOS Safari memory safety).
+  - Assembles a golden-silk 117-language `"I love you"` text portrait from `public/new-year-image.png`, framed by translucent cyan crystalline flowers, drifting snow/stardust, golden bokeh, and optional background music (`public/background-music.mp3`).
+
+### Custom Portrait & Audio Paths (`public/`)
+- **Portrait image:** `public/new-year-image.png` (served by Vite at `/new-year-image.png`; falls back gracefully to a procedural golden heart if missing).
+- **Background music:** `public/background-music.mp3` (served by Vite at `/background-music.mp3`; fades in on `Begin` and fades out on `Back to Rose`, silently ignored if absent).
 
 ---
 
